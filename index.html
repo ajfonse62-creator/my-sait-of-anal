@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHANNEL 4 // EMERGENCY BROADCAST</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* VHS Static & CRT Scanlines */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            z-index: 100;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.92; } 50% { opacity: 1; } 100% { opacity: 0.94; }
+        }
+
+        /* Start Screen */
+        #start-screen {
+            text-align: center;
+            z-index: 50;
+            cursor: pointer;
+            padding: 25px;
+            border: 2px solid #777;
+            background: #111;
+        }
+
+        /* STAGE 1: EAS Warning */
+        #eas-screen {
+            display: none;
+            width: 100%; height: 100%;
+            background-color: #000080;
+            padding: 40px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 15px solid #cc0000;
+        }
+
+        .eas-header {
+            background: #cc0000; color: #fff;
+            font-size: 3rem; padding: 10px 30px; margin-bottom: 30px;
+            animation: blink 0.8s infinite;
+        }
+
+        .eas-text { font-size: 2rem; line-height: 1.5; max-width: 900px; }
+        .eas-warning { color: #ffff00; margin-top: 25px; font-size: 2.3rem; }
+
+        @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+        /* STAGE 2: Mayonnaise Documentary */
+        #doc-screen {
+            display: none;
+            width: 100%; height: 100%;
+            background: #1c1a15;
+            color: #f4e8c1;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            position: relative;
+        }
+
+        .tv-logo {
+            position: absolute; top: 30px; right: 40px;
+            border: 2px solid #f4e8c1; padding: 5px 15px;
+            font-size: 1.8rem; opacity: 0.7;
+        }
+
+        .doc-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .mayo-jar {
+            width: 140px; height: 200px;
+            background: #fffdf0;
+            border-radius: 20px 20px 10px 10px;
+            border: 4px solid #333;
+            position: relative;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+            animation: slowZoom 10s linear infinite;
+        }
+        .mayo-jar::before {
+            content: ""; position: absolute; top: -22px; left: 15px;
+            width: 102px; height: 20px; background: #cc2222;
+            border: 3px solid #333; border-radius: 5px;
+        }
+        .mayo-label {
+            position: absolute; top: 55px; left: -4px; width: 140px;
+            background: #e6b800; color: #111; font-weight: bold;
+            padding: 10px 0; font-size: 1.4rem; border-top: 3px solid #333; border-bottom: 3px solid #333;
+        }
+
+        @keyframes slowZoom { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+
+        .doc-caption {
+            background: rgba(0, 0, 0, 0.75);
+            padding: 15px 30px;
+            font-size: 2.1rem;
+            border-left: 5px solid #e6b800;
+            max-width: 80%;
+        }
+
+        /* STAGE 3: Broadcast Hijack (PHEN-228) */
+        #hijack-screen {
+            display: none;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, #380000 0%, #000000 85%);
+            position: relative;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #monster-container {
+            position: absolute;
+            bottom: -5%;
+            width: 520px;
+            max-width: 85vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: monsterApproach 16s forwards ease-in;
+        }
+
+        #monster-bg-glow {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, #7a0000 20%, transparent 70%);
+            z-index: 1;
+        }
+
+        #monster-sprite {
+            width: 100%;
+            position: relative;
+            z-index: 5;
+            mix-blend-mode: multiply;
+            filter: contrast(1.6) brightness(0.9);
+            animation: headTwitch 0.14s infinite;
+        }
+
+        #moving-mouth {
+            position: absolute;
+            top: 38%; left: 37%;
+            width: 28%; height: 22%;
+            background: #000;
+            border-radius: 40% 40% 50% 50%;
+            z-index: 6;
+            box-shadow: 0 0 15px #000;
+            transform-origin: top center;
+            transform: scaleY(0.2);
+            transition: transform 0.06s ease-out;
+        }
+
+        @keyframes headTwitch {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-3px, 2px) rotate(-0.6deg); }
+            66% { transform: translate(3px, -2px) rotate(0.6deg); }
+            100% { transform: translate(-1px, -2px) rotate(0deg); }
+        }
+
+        @keyframes monsterApproach {
+            0% { transform: scale(0.8) translateY(60px); }
+            100% { transform: scale(1.35) translateY(0px); }
+        }
+
+        #subtitles {
+            position: relative;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.9);
+            color: #ff2a2a;
+            font-size: 2.3rem;
+            padding: 15px 30px;
+            margin-bottom: 45px;
+            border: 1px solid #800000;
+            text-align: center;
+            max-width: 85%;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .paralysis-effect {
+            animation: screenShake 0.07s infinite;
+            filter: invert(1) contrast(2.5);
+        }
+
+        @keyframes screenShake {
+            0% { transform: translate(6px, 4px); }
+            50% { transform: translate(-6px, -4px); }
+            100% { transform: translate(4px, -6px); }
+        }
+        /* STAGE 4: Emergency Rescue Alert (Triangle Hazard Screen) */
+        #rescue-screen {
+            display: none;
+            width: 100%; height: 100%;
+            background-color: #080808;
+            color: #ffcc00;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            border: 12px solid #ffcc00;
+        }
+
+        .hazard-triangle {
+            width: 0;
+            height: 0;
+            border-left: 85px solid transparent;
+            border-right: 85px solid transparent;
+            border-bottom: 145px solid #ffcc00;
+            position: relative;
+            margin-bottom: 35px;
+            animation: pulseWarning 1s infinite;
+        }
+
+        .hazard-triangle::after {
+            content: "!";
+            position: absolute;
+            top: 32px;
+            left: -18px;
+            color: #080808;
+            font-size: 6.5rem;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 204, 0, 0.6)); }
+            50% { transform: scale(1.06); filter: drop-shadow(0 0 30px rgba(255, 204, 0, 1)); }
+        }
+
+        .rescue-title {
+            background: #ffcc00;
+            color: #000;
+            font-size: 2.8rem;
+            padding: 8px 25px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .rescue-msg {
+            font-size: 2.2rem;
+            line-height: 1.5;
+            max-width: 850px;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+
+    <div id="start-screen" onclick="startBroadcast()">
+        <h1 style="color: #ff3333; font-size: 2.5rem;">[ CHANNEL 4 // LIVE SIGNAL ]</h1>
+        <p style="font-size: 1.5rem; margin-top: 10px;">CLICK TO POWER ON TELEVISION</p>
+    </div>
+
+    <!-- STAGE 1: EAS Warning -->
+    <div id="eas-screen">
+        <div class="eas-header">EMERGENCY ALERT SYSTEM</div>
+        <div class="eas-text">
+            ATTENTION. AN UNAUTHORIZED BROADCAST INTRUSION BY ENTITY PHEN-228 HAS BEEN DETECTED.<br><br>
+            SURVIVAL PROTOCOL:<br>
+            1. TURN OFF YOUR TELEVISION IMMEDIATELY.<br>
+            2. CLOSE YOUR EYES AND COVER YOUR EARS.<br>
+            3. DO NOT LOOK AT ITS MOVING MOUTH.
+        </div>
+        <div class="eas-warning">IT WILL PARALYZE ANYONE WHO HEARS ITS VOICE.</div>
+    </div>
+
+    <!-- STAGE 2: Mayonnaise Documentary -->
+    <div id="doc-screen">
+        <div class="tv-logo">TV-4 // DOCUMENTARY</div>
+        <div class="doc-content">
+            <div class="mayo-jar">
+                <div class="mayo-label">MAYONNAISE</div>
+            </div>
+            <div class="doc-caption" id="doc-text">HISTORY OF GREAT SAUCES: THE INVENTION OF MAYONNAISE...</div>
+        </div>
+    </div>
+
+    <!-- STAGE 3: Broadcast Hijack -->
+    <div id="hijack-screen">
+        <div id="monster-container">
+            <div id="monster-bg-glow"></div>
+            <img id="monster-sprite" src="sprite.png" alt="PHEN-228">
+            <div id="moving-mouth"></div>
+        </div>
+        <div id="subtitles">...</div>
+    </div>
+
+    <!-- STAGE 4: Emergency Response Screen -->
+    <div id="rescue-screen">
+        <div class="hazard-triangle"></div>
+        <div class="rescue-title">CIVIL DEFENSE ADVISORY</div>
+        <div class="rescue-msg">
+            YOU HAVE WATCHED THE COMPROMISED BROADCAST.<br><br>
+            STAY CALM. DO NOT ATTEMPT TO MOVE.<br>
+            <span style="color: #ffcc00;">EMERGENCY RESPONSE UNITS HAVE BEEN DISPATCHED TO YOUR LOCATION.</span>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        let mouthInterval;
+
+        function playEASSiren() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(853, audioCtx.currentTime);
+            osc2.frequency.setValueAtTime(960, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+            setTimeout(() => { osc1.stop(); osc2.stop(); }, 2500);
+        }
+
+        function playTVHum() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            return osc;
+        }
+
+        function playHorrorVoiceAndDrone() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const drone = audioCtx.createOscillator();
+            const droneGain = audioCtx.createGain();
+            drone.type = 'sawtooth';
+            drone.frequency.setValueAtTime(45, audioCtx.currentTime);
+            droneGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+            drone.connect(droneGain);
+            droneGain.connect(audioCtx.destination);
+            drone.start();
+
+            const voiceOsc = audioCtx.createOscillator();
+            const voiceGain = audioCtx.createGain();
+            voiceOsc.type = 'triangle';
+            voiceGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            voiceOsc.connect(voiceGain);
+            voiceGain.connect(audioCtx.destination);
+            voiceOsc.start();
+
+            const mouth = document.getElementById('moving-mouth');
+            mouthInterval = setInterval(() => {
+                const randomFreq = 75 + Math.random() * 65;
+                voiceOsc.frequency.setTargetAtTime(randomFreq, audioCtx.currentTime, 0.03);
+                
+                const openAmount = 0.2 + Math.random() * 1.1;
+                mouth.style.transform = `scaleY(${openAmount}) scaleX(${0.9 + Math.random() * 0.2})`;
+            }, 110);
+
+            return { drone, voiceOsc };
+        }
+
+        const mayoDocLines = [
+            "THE YEAR 1756. THE FRENCH PORT OF MAHON...",
+            "COMBINING EGG YOLK, OIL, AND VINEGAR CREATED THE PERFECT EMULSION.",
+            "IN THE 20TH CENTURY, MAYONNAISE BECAME A STAPLE IN EVERY HOUSEHOLD...",
+            "BUT WHAT LURKS INSIDE THE WHITE JAR WHEN THE LIGHTS GO OUT?.."
+        ];
+
+        const monsterSpeech = [
+            "FORGET ABOUT THE MAYONNAISE.",
+            "YOU DID NOT TURN OFF THE TELEVISION.",
+            "WATCH HOW MY MOUTH MOVES.",
+            "EVERY WORD I SPEAK LOCKS YOUR NERVES.",
+            "YOU CAN NO LONGER FEEL YOUR LEGS.",
+            "YOU CANNOT LOOK AWAY.",
+            "I WILL REMAIN IN THIS ROOM FOREVER."
+        ];
+
+        function startBroadcast() {
+            document.getElementById('start-screen').style.display = 'none';
+            
+            const eas = document.getElementById('eas-screen');
+            eas.style.display = 'flex';
+            playEASSiren();
+
+            setTimeout(() => {
+                eas.style.display = 'none';
+                startDocumentary();
+            }, 7500);
+        }
+
+        function startDocumentary() {
+            const docScreen = document.getElementById('doc-screen');
+            const docText = document.getElementById('doc-text');
+            docScreen.style.display = 'flex';
+            const tvHum = playTVHum();
+
+            let docIndex = 0;
+            docText.innerText = mayoDocLines[0];
+
+            const docInterval = setInterval(() => {
+                docIndex++;
+                if (docIndex < mayoDocLines.length) {
+                    docText.innerText = mayoDocLines[docIndex];
+                } else {
+                    clearInterval(docInterval);
+                    tvHum.stop();
+                    docScreen.style.display = 'none';
+                    startHijack();
+                }
+            }, 2800);
+        }
+
+        function startHijack() {
+            const hijack = document.getElementById('hijack-screen');
+            const subtitles = document.getElementById('subtitles');
+            hijack.style.display = 'flex';
+
+            const audioNodes = playHorrorVoiceAndDrone();
+
+            let speechIndex = 0;
+            subtitles.innerText = monsterSpeech[0];
+
+            const speechInterval = setInterval(() => {
+                speechIndex++;
+                if (speechIndex < monsterSpeech.length) {
+                    subtitles.innerText = monsterSpeech[speechIndex];
+                } else {
+                    clearInterval(speechInterval);
+                    clearInterval(mouthInterval);
+                    document.getElementById('moving-mouth').style.transform = 'scaleY(1.4)';
+                    document.body.classList.add('paralysis-effect');
+                    subtitles.innerText = "[ SIGNAL HIJACKED // PARALYSIS COMPLETE ]";
+
+                    setTimeout(() => {
+                        document.body.classList.remove('paralysis-effect');
+                        hijack.style.display = 'none';
+                        audioNodes.drone.stop();
+                        audioNodes.voiceOsc.stop();
+                        showRescueScreen();
+                    }, 3000);
+                }
+            }, 2400);
+        }
+
+        function showRescueScreen() {
+            document.getElementById('rescue-screen').style.display = 'flex';
+            playEASSiren();
+        }
